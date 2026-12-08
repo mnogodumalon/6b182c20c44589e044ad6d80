@@ -1,0 +1,477 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Interessierte buchen online ohne Anmeldung eine kostenlose 30-Minuten-Probestunde: erst das Instrument, dann nur die passenden Lehrkräfte, dann nur deren freie Wochentermine. Die Buchung prüft: frühestens 48 Stunden vorher, höchstens 6 Wochen im Voraus, nicht in Ferien oder an Feiertagen, kein doppelter Termin, Mindestalter (Schlagzeug 8, sonst 5) und nur eine Probestunde pro Kind und Instrument. Bei Schülern unter 18 werden Erziehungsberechtigte und deren Einverständnis verlangt, bei Vorkenntnissen fortgeschritten ein Freitext. Im Büro pflegt man Lehrkräfte, feste Probestundenzeiten und Sperrzeiträume und sieht alle Probestunden pro Lehrkraft und Woche. Dort markiert man, ob sie stattgefunden hat und ob ein Vertrag kam.",
+    "outside_users": [
+      {
+        "who": "Interessierte Schüler bzw. Eltern",
+        "does": "wählen Instrument, Lehrkraft und freien Termin und buchen eine kostenlose Probestunde"
+      }
+    ],
+    "roles": [
+      "Büro der Musikschule",
+      "Lehrkräfte",
+      "Interessierte und Eltern"
+    ],
+    "main_tasks": [
+      "Probestunde online buchen",
+      "Lehrkräfte und feste Probestundenzeiten pflegen",
+      "Ferien und Feiertage als Sperrzeiträume eintragen",
+      "Probestunden pro Lehrkraft und Woche ansehen",
+      "Stattgefunden und Vertrag markieren"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Büro der Musikschule",
+        "role": "datenverarbeitung",
+        "apps": [
+          "lehrkraefte",
+          "probestundenzeiten",
+          "sperrzeitraeume",
+          "probestunden_buchungen"
+        ]
+      },
+      {
+        "persona": "Vorstand",
+        "role": "administrator",
+        "apps": [
+          "lehrkraefte",
+          "probestundenzeiten",
+          "sperrzeitraeume",
+          "probestunden_buchungen"
+        ]
+      },
+      {
+        "persona": "Lehrkräfte",
+        "role": "minimal",
+        "apps": [
+          "probestunden_buchungen",
+          "lehrkraefte",
+          "probestundenzeiten",
+          "sperrzeitraeume"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "probestunde-telefonisch-buchen",
+      "label": {
+        "de": "Probestunde für Interessierte buchen",
+        "en": "Book a trial lesson for a prospect"
+      },
+      "description": "Das Büro bucht eine kostenlose 30-Minuten-Probestunde für Interessierte, die telefonisch oder persönlich anfragen. Es gelten dieselben Regeln wie online.",
+      "priority": "nice",
+      "writes": [
+        {
+          "entity": "probestunden_buchungen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "instrument": "user",
+            "lehrkraft": "picked",
+            "probestundenzeit": "picked",
+            "termin": "user",
+            "schueler_vorname": "user",
+            "schueler_nachname": "user",
+            "geburtsdatum": "user",
+            "vorkenntnisse": "user",
+            "bisher_gespielt": "user",
+            "email": "user",
+            "telefon": "user",
+            "eb_vorname": "user",
+            "eb_nachname": "user",
+            "einverstaendnis": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `probestunde-telefonisch-buchen` — Probestunde für Interessierte buchen\nDas Büro bucht eine kostenlose 30-Minuten-Probestunde für Interessierte, die telefonisch oder persönlich anfragen. Es gelten dieselben Regeln wie online.\n\n## Your hook — import it, never rebuild what it owns\n`import { useProbestundeTelefonischBuchenFlow } from '@/lib/journey/flows/ProbestundeTelefonischBuchen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: lehrkraft, probestundenzeit), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Instrument wählen\n2. Lehrkraft wählen, die dieses Instrument unterrichtet und aktiv ist\n3. Freien Wochentermin der Lehrkraft wählen und das Datum des Termins festlegen\n4. Name und Geburtsdatum des Schülers, Vorkenntnisse, E-Mail und Telefon erfassen\n5. Bei Vorkenntnissen fortgeschritten angeben, was bisher gespielt wurde\n6. Bei Schülern unter 18 Erziehungsberechtigte und deren Einverständnis erfassen\n7. Buchung speichern\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `probestunden_buchungen`:\n    - `instrument`: the user enters it (bind it through the layer: form.field/…)\n    - `lehrkraft`: from the record the user picks in this flow\n    - `probestundenzeit`: from the record the user picks in this flow\n    - `termin`: the user enters it (bind it through the layer: form.field/…)\n    - `schueler_vorname`: the user enters it (bind it through the layer: form.field/…)\n    - `schueler_nachname`: the user enters it (bind it through the layer: form.field/…)\n    - `geburtsdatum`: the user enters it (bind it through the layer: form.field/…)\n    - `vorkenntnisse`: the user enters it (bind it through the layer: form.field/…)\n    - `bisher_gespielt`: the user enters it (bind it through the layer: form.field/…)\n    - `email`: the user enters it (bind it through the layer: form.field/…)\n    - `telefon`: the user enters it (bind it through the layer: form.field/…)\n    - `eb_vorname`: the user enters it (bind it through the layer: form.field/…)\n    - `eb_nachname`: the user enters it (bind it through the layer: form.field/…)\n    - `einverstaendnis`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `lehrkraefte` columns vorname, nachname, instrumente\n- `probestundenzeiten` columns lehrkraft, wochentag, startzeit\n- `sperrzeitraeume` columns bezeichnung, startdatum, enddatum\n\n## Checks BEFORE the write (block the submit with the message when they fail) — pass them as the hook's `check` option (fresh reads; return the message that refuses, or null): never call useJourneySubmit yourself\n- custom (field=`probestunden_buchungen.termin`, rule=`Termin frühestens 48 Stunden ab jetzt und höchstens 6 Wochen ab heute`) — message: „Buchungen sind frühestens 48 Stunden vorher und höchstens 6 Wochen im Voraus möglich.“\n- unique (field=`probestunden_buchungen.termin`) — message: „Dieser Termin ist bereits vergeben.“\n- custom (field=`probestunden_buchungen.geburtsdatum`, rule=`Schlagzeug ab 8 Jahren, alle anderen Instrumente ab 5 Jahren, gerechnet zum Termin`) — message: „Mindestalter: Schlagzeug 8 Jahre, alle anderen Instrumente 5 Jahre.“\n- unique (field=`probestunden_buchungen.geburtsdatum`, per=`probestunden_buchungen.schueler_vorname,probestunden_buchungen.schueler_nachname,probestunden_buchungen.instrument`) — message: „Für dieses Kind gab es bereits eine Probestunde auf diesem Instrument.“\n\n## Narrow these picks (the plan has no filter for them — J-3)\n- `probestundenzeit` picks `probestundenzeiten`, but it belongs to lehrkraefte, which this flow picks too: pass `where: { probestundenzeit: r => … }` to the hook so the step offers only the records that belong here (the open ones, the ones of the picked parent) — never every record of every state\n\n## Success page\n- shows: `probestunden_buchungen.termin`, `probestunden_buchungen.lehrkraft`\n- next flows to offer: `probestunde-abschliessen`\n\n## Never write these — another flow or a tool owns them\n- `probestunden_buchungen.stattgefunden` (owner: intent `probestunde-abschliessen`)\n- `probestunden_buchungen.vertrag_erfolgt` (owner: intent `probestunde-abschliessen`)\n"
+    },
+    {
+      "slug": "probestunde-abschliessen",
+      "label": {
+        "de": "Probestunde auswerten",
+        "en": "Record trial lesson outcome"
+      },
+      "description": "Das Büro markiert nach dem Termin, ob die Probestunde stattgefunden hat und ob danach ein Vertrag zustande kam.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "probestunden_buchungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "stattgefunden": "user",
+            "vertrag_erfolgt": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `probestunde-abschliessen` — Probestunde auswerten\nDas Büro markiert nach dem Termin, ob die Probestunde stattgefunden hat und ob danach ein Vertrag zustande kam.\n\n## Your hook — import it, never rebuild what it owns\n`import { useProbestundeAbschliessenFlow } from '@/lib/journey/flows/ProbestundeAbschliessen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `probestunden_buchungen`: `{...flow.picks.probestunden_buchungen.select} {...flow.pick('probestunden_buchungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Vergangene Probestunde ohne Markierung wählen\n2. Markieren, ob sie stattgefunden hat\n3. Markieren, ob danach ein Vertrag zustande kam\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `probestunden_buchungen`:\n    - `stattgefunden`: the user enters it (bind it through the layer: form.field/…)\n    - `vertrag_erfolgt`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `probestunden_buchungen` columns schueler_vorname, schueler_nachname, instrument, lehrkraft, termin\n\n## Success page\n- the review ends with ONE button per way to finish — spread `variants={flow.actions}` onto <SummaryStep>, never write your own confirm buttons: „Stattgefunden, Vertrag kam zustande“ sets stattgefunden=true, vertrag_erfolgt=true; „Stattgefunden, kein Vertrag“ sets stattgefunden=true, vertrag_erfolgt=false\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Markierung zurücknehmen“ sets stattgefunden=false, vertrag_erfolgt=false\n- shows: `probestunden_buchungen.stattgefunden`, `probestunden_buchungen.vertrag_erfolgt`\n\n## Never write these — another flow or a tool owns them\n- `probestunden_buchungen.instrument` (owner: intent `probestunde-telefonisch-buchen`)\n- `probestunden_buchungen.lehrkraft` (owner: intent `probestunde-telefonisch-buchen`)\n- `probestunden_buchungen.probestundenzeit` (owner: intent `probestunde-telefonisch-buchen`)\n- `probestunden_buchungen.termin` (owner: intent `probestunde-telefonisch-buchen`)\n- `probestunden_buchungen.schueler_vorname` (owner: intent `probestunde-telefonisch-buchen`)\n- `probestunden_buchungen.schueler_nachname` (owner: intent `probestunde-telefonisch-buchen`)\n- `probestunden_buchungen.geburtsdatum` (owner: intent `probestunde-telefonisch-buchen`)\n- `probestunden_buchungen.vorkenntnisse` (owner: intent `probestunde-telefonisch-buchen`)\n- `probestunden_buchungen.bisher_gespielt` (owner: intent `probestunde-telefonisch-buchen`)\n- `probestunden_buchungen.email` (owner: intent `probestunde-telefonisch-buchen`)\n- `probestunden_buchungen.telefon` (owner: intent `probestunde-telefonisch-buchen`)\n- `probestunden_buchungen.eb_vorname` (owner: intent `probestunde-telefonisch-buchen`)\n- `probestunden_buchungen.eb_nachname` (owner: intent `probestunde-telefonisch-buchen`)\n- `probestunden_buchungen.einverstaendnis` (owner: intent `probestunde-telefonisch-buchen`)\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "probestunde-buchen",
+      "purpose": "Interessierte wählen zuerst das Instrument, sehen dann nur die Lehrkräfte, die dieses Instrument unterrichten und aktiv sind, und danach nur deren freie Wochentermine (ohne Daten anderer Buchungen). Sie wählen das Datum, tragen Angaben zum Schüler ein und buchen eine 30-Minuten-Probestunde. Erziehungsberechtigte und Einverständnis werden nur bei Schülern unter 18 abgefragt, das Freitextfeld nur bei Vorkenntnissen fortgeschritten.",
+      "designed": true,
+      "view": true,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "lehrkraefte",
+          "columns": [
+            "vorname",
+            "nachname",
+            "instrumente"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "aktiv",
+                "op": "eq",
+                "value": "true"
+              }
+            ]
+          },
+          "max_records": null
+        },
+        {
+          "entity": "probestundenzeiten",
+          "columns": [
+            "lehrkraft",
+            "wochentag",
+            "startzeit"
+          ],
+          "filter": null,
+          "max_records": null
+        },
+        {
+          "entity": "sperrzeitraeume",
+          "columns": [
+            "bezeichnung",
+            "startdatum",
+            "enddatum"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "enddatum",
+                "op": "gte",
+                "value": {
+                  "rel": "today"
+                }
+              }
+            ]
+          },
+          "max_records": null
+        },
+        {
+          "entity": "probestunden_buchungen",
+          "columns": [
+            "probestundenzeit",
+            "termin"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "termin",
+                "op": "gte",
+                "value": {
+                  "rel": "today"
+                }
+              }
+            ]
+          },
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "probestunden_buchungen",
+          "fields": {
+            "instrument": "user",
+            "lehrkraft": "picked",
+            "probestundenzeit": "picked",
+            "termin": "user",
+            "schueler_vorname": "user",
+            "schueler_nachname": "user",
+            "geburtsdatum": "user",
+            "vorkenntnisse": "user",
+            "bisher_gespielt": "user",
+            "email": "user",
+            "telefon": "user",
+            "eb_vorname": "user",
+            "eb_nachname": "user",
+            "einverstaendnis": "user"
+          },
+          "fixed": {},
+          "multiple": false,
+          "show_when": [
+            {
+              "field": "bisher_gespielt",
+              "when": "vorkenntnisse",
+              "values": [
+                "fortgeschritten"
+              ],
+              "op": "in",
+              "unheld": ""
+            }
+          ],
+          "previews": [],
+          "derived": []
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": null,
+      "door_per_record": null,
+      "vote": null,
+      "entry": {
+        "entity": "probestunden_buchungen",
+        "fields": [
+          {
+            "key": "instrument",
+            "required": true
+          },
+          {
+            "key": "probestundenzeit",
+            "required": true,
+            "pick": {
+              "entity": "probestundenzeiten",
+              "title": "startzeit"
+            }
+          },
+          {
+            "key": "termin",
+            "required": true
+          },
+          {
+            "key": "schueler_vorname",
+            "required": true
+          },
+          {
+            "key": "schueler_nachname",
+            "required": true
+          },
+          {
+            "key": "geburtsdatum",
+            "required": true
+          },
+          {
+            "key": "vorkenntnisse",
+            "required": true
+          },
+          {
+            "key": "bisher_gespielt",
+            "required": false,
+            "when": {
+              "field": "vorkenntnisse",
+              "values": [
+                "fortgeschritten"
+              ],
+              "op": "in"
+            }
+          },
+          {
+            "key": "email",
+            "required": true
+          },
+          {
+            "key": "telefon",
+            "required": true
+          },
+          {
+            "key": "eb_vorname",
+            "required": false
+          },
+          {
+            "key": "eb_nachname",
+            "required": false
+          },
+          {
+            "key": "einverstaendnis",
+            "required": false
+          }
+        ],
+        "linkRef": null,
+        "shownRef": "lehrkraft",
+        "subject": {
+          "entity": "lehrkraefte",
+          "parentRef": null,
+          "mode": "all",
+          "conditions": [
+            {
+              "field": "aktiv",
+              "value": true
+            }
+          ],
+          "maxRecords": null,
+          "title": "nachname",
+          "body": [
+            "vorname"
+          ],
+          "scopedByDoor": false
+        },
+        "keyField": null,
+        "deviceFields": [],
+        "entries": {
+          "columns": [
+            "termin"
+          ],
+          "by": "shown",
+          "ref": "lehrkraft"
+        },
+        "reads": {
+          "probestundenzeiten": [
+            "startzeit",
+            "lehrkraft"
+          ],
+          "lehrkraefte": [
+            "aktiv"
+          ],
+          "probestunden_buchungen": [
+            "lehrkraft"
+          ]
+        },
+        "unheld": [
+          {
+            "id": "page-frist-48h-6wochen",
+            "kind": "custom",
+            "why": "the page does not check this rule before sending"
+          },
+          {
+            "id": "page-mindestalter-instrument",
+            "kind": "custom",
+            "why": "the page does not check this rule before sending"
+          }
+        ],
+        "systemFields": [],
+        "multiRef": null,
+        "parent": null,
+        "children": null,
+        "previews": [],
+        "overview": null,
+        "customBlocks": [
+          {
+            "id": "terminwahl",
+            "kind": "input",
+            "binds": "probestunden_buchungen.termin",
+            "fields": [],
+            "uses": [],
+            "place": "after"
+          }
+        ],
+        "choices": [
+          {
+            "id": "pick:probestundenzeit",
+            "on": {
+              "part": "main",
+              "field": "probestundenzeit"
+            },
+            "source": {
+              "kind": "records",
+              "entity": "probestundenzeiten",
+              "title": "startzeit",
+              "narrow": {
+                "via": "lehrkraft",
+                "on": "subject"
+              }
+            },
+            "taken": null,
+            "max": {
+              "each": null,
+              "stock": null,
+              "perSend": null
+            }
+          }
+        ]
+      },
+      "brief": "# Public page `probestunde-buchen` — you draw its view\nInteressierte wählen zuerst das Instrument, sehen dann nur die Lehrkräfte, die dieses Instrument unterrichten und aktiv sind, und danach nur deren freie Wochentermine (ohne Daten anderer Buchungen). Sie wählen das Datum, tragen Angaben zum Schüler ein und buchen eine 30-Minuten-Probestunde. Erziehungsberechtigte und Einverständnis werden nur bei Schülern unter 18 abgefragt, das Freitextfeld nur bei Vorkenntnissen fortgeschritten.\n\n## Your hook — everything the page DOES is in it\n`import { useProbestundeBuchenPage } from '@/lib/journey/pages/ProbestundeBuchen';` then `const page = useProbestundeBuchenPage();` — reading the records, the visitor's input, the choices, the checks of the plan, the draft, the send and what was sent are GENERATED from the plan. You write ONLY how the page looks and what it says: `src/pages/public/ProbestundeBuchenView.tsx` with `export default function ProbestundeBuchenView()`. Nothing else, no surface fragment — the page's declaration comes from the plan.\n- The types: `.lane-context.md` → „Designed page hooks“ (`ProbestundeBuchenPage` and the view models it returns).\n- The reference: `src/components/public/DesignedEntry.tsx` draws the same hook today and stays the page when your view fails its gates. Read it for HOW each part is wired (which block, which prop); make the page better for this visitor and this purpose, never different in what it does.\n- `page.state`: loading · unavailable · missing-link (opened without its link) · empty (nothing to choose) · open · sent — every state gets its own screen with a sentence for the visitor; `page.retry()` after unavailable.\n- `page.heading`, `page.lead` (the owner's words), `page.facts` (what the page says about its record) — and `page.entry` — the shown record, the visitor's input (`page.entry.form`, its wizard and picks), the send, what was sent, the entries so far.\n\n## What the visitor fills — `probestunden_buchungen`, through `page.entry`\n- `instrument` „Instrument“ (required): `<Bound form={page.entry.form} name=… />`\n- `probestundenzeit` „Freier Wochentermin“ (required): a choice of `{'entity': 'probestundenzeiten', 'title': 'startzeit'}` — `page.entry.pickOf('probestundenzeit')` (drawn as the reference does), never a typed id\n- `termin` „Termin der Probestunde“ (required): `<Bound form={page.entry.form} name=… />`\n- `schueler_vorname` „Vorname des Schülers“ (required): `<Bound form={page.entry.form} name=… />`\n- `schueler_nachname` „Nachname des Schülers“ (required): `<Bound form={page.entry.form} name=… />`\n- `geburtsdatum` „Geburtsdatum“ (required): `<Bound form={page.entry.form} name=… />`\n- `vorkenntnisse` „Vorkenntnisse“ (required): `<Bound form={page.entry.form} name=… />`\n- `bisher_gespielt` „Was wurde bisher gespielt? (bei Vorkenntnissen fortgeschritten)“: `<Bound form={page.entry.form} name=… />`\n- `email` „E-Mail“ (required): `<Bound form={page.entry.form} name=… />`\n- `telefon` „Telefon“ (required): `<Bound form={page.entry.form} name=… />`\n- `eb_vorname` „Vorname des Erziehungsberechtigten“: `<Bound form={page.entry.form} name=… />`\n- `eb_nachname` „Nachname des Erziehungsberechtigten“: `<Bound form={page.entry.form} name=… />`\n- `einverstaendnis` „Ich bin als Erziehungsberechtigter mit der Probestunde einverstanden“: `<Bound form={page.entry.form} name=… />`\n- A field with a custom part (`page.entry.fieldBlock(key)`) and every `page.entry.displayBlocks` entry are drawn through `<CustomSlot>` exactly as the reference does — never redrawn by hand.\n\n## The `lehrkraefte` record the entry is about\n- When `page.entry.needsPick`, the visitor picks one of `page.entry.subjects` FIRST — draw them as the reference's subject choice does (`role=\"radio\"` buttons, `aria-checked={page.entry.picked === r.id}`, `onClick={() => page.entry.pick(r.id)}`) and mark it when `page.entry.tried && !page.entry.subject`. Without the pick the send refuses — a page that does not draw it can never be sent.\n- `page.entry.subject` is the picked or shown record — show its name where the entry speaks of it.\n\n## Built like a flow page — steps, „Prüfen“, the sent screen\n- `page.entry.wizard` is ALWAYS set: `steps` (the fields of each input step), `step`, `go(n)`, `check()`, `pickStep`, `kinds`, `draftKey`, `review`. Draw it exactly like a flow page — the reference's wizard branch is the pattern to copy:\n  - `<IntentWizardShell currentStep={wizard.step} onStepChange={wizard.go} forms={[page.entry.form]} draftKey={wizard.draftKey}>` with ONE `<WizardStep label=…>` per `wizard.steps` entry, in that order — never a step of your own, never one under a condition;\n  - each input step: its fields, then `<StepNav onNext={wizard.check} />` (the record to pick on `wizard.pickStep`);\n  - then the `<WizardStep label=\"Prüfen\">` with `<SummaryStep forms={[page.entry.form]} submit={page.entry.submit} variants={[{ id: 'send', label: …, confirm: () => page.entry.send() }]} />` — the send is only there;\n  - `page.state === 'sent'`: the success screen (`data-journey-success`, what was sent from `page.entry.sent`, `page.entry.another()` as a small second button `data-journey-again`) — the form is gone.\n- Never one flat form with every field: check-public and render-smoke refuse it.\n- Next to the send button: `page.entry.blocked` (why the send stopped where no field says it) and `page.entry.submit.error` — each in a `role=\"alert\"` paragraph. A send that stops says why.\n\n## Lists beside the main part — `page.lists`\n- `page.lists.sperrzeitraeume` „Sperrzeiträume“: `.records` (already narrowed to the linked record and ordered), `.text(r, key)` for a value — a reference reads as its record's name\n- Draw these records as they come — never filter, match or regroup them yourself: a reference's text is a display name, not a key (G5 on 0.0.670: a view matched it against the title and showed no programme at all).\n\n## Rules\n- Never `page.base.port`, never create/update/delete, never fetch, never `@/lib/publicClient`, never useStepForm/useJourneySubmit/useLiveList/useRecordSearch/usePublicPage — check-public refuses them next to the hook.\n- No checks of your own: the hook's send refuses what the plan forbids and names the reason; show it where the reference shows it. A rule from the purpose that the hook does not hold is NOT yours to add — say nothing about it.\n- Every control a thumb presses — button, chip, radio, checkbox, stepper, a map's own controls — has a label and a hit area of at least 44 × 44 px (`min-h-11 min-w-11`); a 28 px radio is a miss on a phone.\n- The words are in the app's language, short, for a visitor who sees this page once.\n- Last step: `node scripts/check-staging.mjs .public-staging/ProbestundeBuchenView.tsx` must print `check-staging: OK`.\n"
+    }
+  ],
+  "tools": [
+    {
+      "id": "tagesuebersicht-probestunden",
+      "purpose": "Sendet dem Büro täglich eine Sammelmail mit den Probestunden der nächsten 24 Stunden und den vergangenen Probestunden, bei denen noch nicht markiert ist, ob sie stattgefunden haben. Eine Mail pro Lauf, schreibt keine Felder."
+    },
+    {
+      "id": "probestunden-buchungen-doppelt-verhindern",
+      "purpose": "Führt in probestunden_buchungen einen später angelegten Datensatz mit derselben „Termin der Probestunde“ in den früheren zusammen (fehlende Werte übernehmen) und löscht dann den späteren — der frühere gilt"
+    },
+    {
+      "id": "probestunden-buchungen-doppelt-verhindern",
+      "purpose": "Führt in probestunden_buchungen einen später angelegten Datensatz mit derselben „Geburtsdatum“ in den früheren zusammen (fehlende Werte übernehmen) und löscht dann den späteren — der frühere gilt"
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Lehrkräfte und feste Probestundenzeiten im Büro pflegen",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Sperrzeiträume für Ferien und Feiertage eintragen",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Markieren, ob die Probestunde stattgefunden hat und ob ein Vertrag kam",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Alle Probestunden pro Lehrkraft ansehen",
+      "feature": "distribution_view"
+    }
+  ],
+  "ownership": {
+    "probestunden_buchungen": {
+      "instrument": "intent:probestunde-telefonisch-buchen",
+      "lehrkraft": "intent:probestunde-telefonisch-buchen",
+      "probestundenzeit": "intent:probestunde-telefonisch-buchen",
+      "termin": "intent:probestunde-telefonisch-buchen",
+      "schueler_vorname": "intent:probestunde-telefonisch-buchen",
+      "schueler_nachname": "intent:probestunde-telefonisch-buchen",
+      "geburtsdatum": "intent:probestunde-telefonisch-buchen",
+      "vorkenntnisse": "intent:probestunde-telefonisch-buchen",
+      "bisher_gespielt": "intent:probestunde-telefonisch-buchen",
+      "email": "intent:probestunde-telefonisch-buchen",
+      "telefon": "intent:probestunde-telefonisch-buchen",
+      "eb_vorname": "intent:probestunde-telefonisch-buchen",
+      "eb_nachname": "intent:probestunde-telefonisch-buchen",
+      "einverstaendnis": "intent:probestunde-telefonisch-buchen",
+      "stattgefunden": "intent:probestunde-abschliessen",
+      "vertrag_erfolgt": "intent:probestunde-abschliessen"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Probestunden der kommenden Woche pro Lehrkraft und Tag",
+      "Vergangene Probestunden, bei denen noch nicht markiert ist, ob sie stattgefunden haben",
+      "Probestunden, die stattgefunden haben, aber noch ohne Vertragsangabe",
+      "Anzahl neuer Buchungen und Quote Probestunde zu Vertrag"
+    ],
+    "hints": [
+      "Gruppierung der Buchungen nach Lehrkraft und Kalenderwoche über den Termin",
+      "Die Markierungen stattgefunden und Vertrag erfolgt direkt aus der Übersicht setzbar",
+      "Sperrzeiträume in der Übersicht als kommende Ferien anzeigen"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "pages": {
+    "en": {
+      "Aktuell sind keine Probestunden geplant.": "No trial lessons currently scheduled.",
+      "Alle Lehrkräfte": "All teachers",
+      "Alles markiert — nächste Probestunde: {0}, {1}": "All marked — next trial lesson: {0}, {1}",
+      "Alles markiert.": "All marked.",
+      "Bei {0} fehlt noch die Vertragsangabe.": "Contract status missing for {0}.",
+      "Ergebnis offen": "Outcome pending",
+      "Erste Probestunde eintragen": "Add first trial lesson",
+      "Hat stattgefunden": "Took place",
+      "Heute kommen {0} zur Probestunde.": "{0} coming for a trial lesson today.",
+      "Keine kommenden Sperrzeiträume eingetragen.": "No upcoming blocked periods entered.",
+      "Keine offenen Vertragsfragen.": "No open contract questions.",
+      "Kommende Ferien & Sperrzeiten": "Upcoming holidays & blocked periods",
+      "Neue Buchungen (7 Tage)": "New bookings (7 days)",
+      "Noch keine Probestunden gebucht — lege die Lehrkräfte und Zeiten an oder trage die erste Buchung ein.": "No trial lessons booked yet — set up teachers and times or add the first booking.",
+      "Noch nicht markiert": "Not yet marked",
+      "Nächste Probestunde: {0} bei {1}, {2}.": "Next trial lesson: {0} with {1}, {2}.",
+      "Ohne Lehrkraft": "No teacher",
+      "Ohne Namen": "No name",
+      "Probestunde auswerten": "Evaluate trial lesson",
+      "Probestunde buchen": "Book trial lesson",
+      "Quote Probestunde → Vertrag": "Trial lesson → contract rate",
+      "Sperrzeitraum anlegen": "Add blocked period",
+      "Stattgefunden": "Took place",
+      "Stattgefunden / Vertrag": "Took place / Contract",
+      "Vertrag erfolgt": "Contract signed",
+      "Vertrag noch offen": "Contract pending",
+      "{0} — bitte noch markieren, ob die Probestunde stattgefunden hat.": "{0} — please mark whether the trial lesson took place.",
+      "— Probestunde bei {0} am {1} ist vorbei, aber noch nicht markiert.": "— Trial lesson with {0} on {1} is over but not yet marked.",
+      "— {0} sind vorbei, aber noch nicht markiert.": "— {0} are over but not yet marked.",
+      "✓ Hat stattgefunden": "✓ Took place",
+      "✓ Vertrag erfolgt": "✓ Contract signed"
+    }
+  },
+  "v": 1
+}

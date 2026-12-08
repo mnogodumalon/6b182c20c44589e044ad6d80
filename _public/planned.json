@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "slug": "probestunde-buchen",
+      "component": "designed/ProbestundeBuchen",
+      "title": "Kostenlose Probestunde buchen",
+      "endpoints": [
+        {
+          "entity": "lehrkraefte",
+          "op": "list",
+          "fields": [
+            "vorname",
+            "nachname",
+            "instrumente",
+            "aktiv"
+          ],
+          "scope": "r.v_aktiv == True",
+          "scope_description": "Aktiv ist „true“"
+        },
+        {
+          "entity": "probestundenzeiten",
+          "op": "list",
+          "fields": [
+            "lehrkraft",
+            "wochentag",
+            "startzeit"
+          ]
+        },
+        {
+          "entity": "sperrzeitraeume",
+          "op": "list",
+          "fields": [
+            "bezeichnung",
+            "startdatum",
+            "enddatum"
+          ],
+          "scope": "r.v_enddatum >= today()",
+          "scope_description": "Enddatum ab heute"
+        },
+        {
+          "entity": "probestunden_buchungen",
+          "op": "list",
+          "fields": [
+            "probestundenzeit",
+            "termin",
+            "lehrkraft"
+          ],
+          "scope": "r.v_termin >= now()",
+          "scope_description": "Termin der Probestunde ab heute"
+        },
+        {
+          "entity": "probestunden_buchungen",
+          "op": "create",
+          "fields": [
+            "instrument",
+            "lehrkraft",
+            "probestundenzeit",
+            "termin",
+            "schueler_vorname",
+            "schueler_nachname",
+            "geburtsdatum",
+            "vorkenntnisse",
+            "bisher_gespielt",
+            "email",
+            "telefon",
+            "eb_vorname",
+            "eb_nachname",
+            "einverstaendnis"
+          ],
+          "typed": [
+            "instrument",
+            "termin",
+            "schueler_vorname",
+            "geburtsdatum",
+            "vorkenntnisse",
+            "bisher_gespielt",
+            "email",
+            "telefon",
+            "eb_vorname",
+            "eb_nachname",
+            "einverstaendnis"
+          ]
+        }
+      ]
+    }
+  ]
+}
